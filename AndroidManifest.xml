@@ -28,12 +28,12 @@
         android:theme="@style/BaseTheme">
         <activity
 	        android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
             android:name=".RockchipCamera2">
-<!--            <intent-filter>-->
-<!--                <action android:name="android.intent.action.MAIN" />-->
-
-<!--                <category android:name="android.intent.category.LAUNCHER" />-->
-<!--            </intent-filter>-->
+                <intent-filter>
+                    <action android:name="com.kandaovr.meeting.camera" />
+                </intent-filter>
         </activity>
 
         <activity

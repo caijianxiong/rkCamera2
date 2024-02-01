@@ -24,6 +24,7 @@ import android.os.IBinder;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.Looper;
 import android.os.RemoteException;
 import android.os.SystemClock;
 import android.support.annotation.NonNull;
@@ -34,11 +35,13 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.util.Size;
 import android.util.SparseIntArray;
+import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.RelativeLayout;
 import java.io.File;
@@ -55,6 +58,10 @@ import com.android.rockchip.camera2.util.DataUtils;
 import com.android.rockchip.camera2.util.JniCameraCall;
 import rockchip.hardware.hdmi.V1_0.IHdmi;
 import rockchip.hardware.hdmi.V1_0.IHdmiCallback;
+import rockchip.hardware.hdmi.V1_0.HdmiStatus;
+import android.util.Log;
+import android.widget.ImageView;
+
 
 public class RockchipCamera2 extends Activity {
 
@@ -71,7 +78,7 @@ public class RockchipCamera2 extends Activity {
     protected CameraCaptureSession cameraCaptureSessions;
     protected CaptureRequest captureRequest;
     protected CaptureRequest.Builder captureRequestBuilder;
-    private Size imageDimension= new Size(1920,1080);
+    private Size imageDimension = new Size(1920, 1080);
     private ImageReader imageReader;
     private File file;
     private static final int REQUEST_CAMERA_PERMISSION = 200;
@@ -83,13 +90,16 @@ public class RockchipCamera2 extends Activity {
     private String mAssignCameraId;
     private String mAssignCameraType;
     private boolean mIsDisconnect;
+    private View noSignalView;
+    private Handler mainHandler;
+    private ImageView btBack;
 
-    class HdmiCallback extends IHdmiCallback.Stub{
-        public  HdmiCallback(){
+    class HdmiCallback extends IHdmiCallback.Stub {
+        public HdmiCallback() {
         }
 
         public void onConnect(String cameraId) throws RemoteException {
-            Log.e(TAG,"onConnect"+cameraId);
+            Log.e(TAG, "onConnect" + cameraId);
             mIsDisconnect = false;
             if (null == textureView) {
                 createTextureView();
@@ -98,70 +108,140 @@ public class RockchipCamera2 extends Activity {
             }
         }
 
-        public void onFormatChange(String cameraId,int width,int height) throws RemoteException {
-            Log.e(TAG,"onFormatChange"+cameraId);
+        public void onFormatChange(String cameraId, int width, int height) throws RemoteException {
+            Log.e(TAG, "onFormatChange" + cameraId);
             closeCamera();
-	    imageDimension = new Size(width, height);
-            if (!mIsDisconnect && null != textureView){
+            imageDimension = new Size(width, height);
+            if (!mIsDisconnect && null != textureView) {
                 openCamera();
             }
         }
 
         public void onDisconnect(String cameraId) throws RemoteException {
-            Log.e(TAG,"onDisconnect"+cameraId);
+            Log.e(TAG, "onDisconnect" + cameraId);
+            mainHandler.post(() -> {
+                if (noSignalView != null) {
+                    noSignalView.setVisibility(View.VISIBLE);
+                }
+            });
             mIsDisconnect = true;
             removeTextureView();
             closeCamera();
         }
     }
+
+    private Runnable backBtnDismissRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (btBack != null) {
+                btBack.setVisibility(View.GONE);
+            }
+        }
+    };
+
     HdmiCallback mHdmiCallback;
+    public static final String ACTION_CHECK_UVC = "com.kandaovr.meeting.CHECK_UVC";
+    private boolean isFormCameraTool = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rockchip_camera2);
+        Log.d(TAG, "onCreate");
         mAssignCameraId = getIntent().getStringExtra(DataUtils.EXTRA_ASSIGN_CAMERA_ID);
         mAssignCameraType = getIntent().getStringExtra(DataUtils.EXTRA_ASSIGN_CAMERA_TYPR);
         rootView = (RelativeLayout) findViewById(R.id.root_view);
-        mHdmiCallback= new HdmiCallback();
+        // add by cjx
+        noSignalView = findViewById(R.id.hdmi_no_signal_layout);
+        isFormCameraTool = false;
+        btBack = findViewById(R.id.btBack);
+        btBack.setVisibility(View.GONE);
+        // end
+
+        mainHandler = new Handler(Looper.getMainLooper());
+
+        mHdmiCallback = new HdmiCallback();
+        try {
+            IHdmi service = IHdmi.getService(true);
+
+            service.registerListener((IHdmiCallback) mHdmiCallback);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+        createTextureView();
+        assert textureView != null;
+        // Add permission for camera and let user grant the permission
+        if (ActivityCompat.checkSelfPermission(this,
+                Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+                && ActivityCompat.checkSelfPermission(this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(RockchipCamera2.this,
+                    new String[]{Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE},
+                    REQUEST_CAMERA_PERMISSION);
+            return;
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        mPaused = false;
+        super.onResume();
+        Log.d(TAG, "onResume");
+        if (getIntent() != null) {
+            Log.d(TAG, "onResume action:" + getIntent().getAction());
+            if ("com.kandaovr.meeting.camera".equals(getIntent().getAction())) {
+                isFormCameraTool = true;
+                btBack.setOnClickListener(v -> {
+                    finishFormCameraTool();
+                });
+            }else {
+                isFormCameraTool = false;
+                btBack.setVisibility(View.GONE);
+            }
+        }
+        if (textureView == null) {
+            // JniCameraCall.openDevice();
             try {
                 IHdmi service = IHdmi.getService(true);
-
-                service.registerListener((IHdmiCallback)mHdmiCallback);
+                service.registerListener((IHdmiCallback) mHdmiCallback);
             } catch (RemoteException e) {
                 e.printStackTrace();
             }
-        //JniCameraCall.openDevice();
-        // try {
-        //     IHdmi service = IHdmi.getService(IHdmi.kInterfaceName,true);
+            createTextureView();
+        }
+        startBackgroundThread();
+    }
 
-        //     service.registerListener((IHdmiCallback)mHdmiCallback);
-        // } catch (RemoteException e) {
-        //     e.printStackTrace();
-        // }
-        Log.d(TAG,"remove take pic button");
-        /*
-        Button takePictureButton = (Button) findViewById(R.id.btn_takepicture);
-        assert takePictureButton != null;
-        takePictureButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                takePicture();
+    @Override
+    public void onBackPressed() {
+        if(isFormCameraTool){
+            finishFormCameraTool();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    private void finishFormCameraTool(){
+        Intent intent = new Intent(ACTION_CHECK_UVC);
+        intent.setPackage("com.kandaovr.meeting.launcher");
+        startService(intent);
+        // finishAndRemoveTask();
+        // finish();
+    }
+
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (isFormCameraTool && event.getAction() == MotionEvent.ACTION_UP) {
+            if (btBack.getVisibility() == View.GONE) {
+                btBack.setVisibility(View.VISIBLE);
+                mainHandler.removeCallbacks(backBtnDismissRunnable);
+                mainHandler.postDelayed(backBtnDismissRunnable, 3000);
+            } else {
+                btBack.setVisibility(View.GONE);
             }
-        });
-        */
-        createTextureView();
-        assert textureView != null;
-	// Add permission for camera and let user grant the permission
-	if (ActivityCompat.checkSelfPermission(this,
-	    Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
-	    && ActivityCompat.checkSelfPermission(this,
-		    Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-	    ActivityCompat.requestPermissions(RockchipCamera2.this,
-		new String[] { Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE },
-		REQUEST_CAMERA_PERMISSION);
-	    return;
-	}
+        }
+        return super.onTouchEvent(event);
     }
 
     private void createTextureView() {
@@ -292,7 +372,7 @@ public class RockchipCamera2 extends Activity {
     final CameraCaptureSession.CaptureCallback captureCallbackListener = new CameraCaptureSession.CaptureCallback() {
         @Override
         public void onCaptureCompleted(CameraCaptureSession session, CaptureRequest request,
-                TotalCaptureResult result) {
+                                       TotalCaptureResult result) {
             super.onCaptureCompleted(session, request, result);
             Toast.makeText(RockchipCamera2.this, "Saved:" + file, Toast.LENGTH_SHORT).show();
             createCameraPreview();
@@ -387,7 +467,7 @@ public class RockchipCamera2 extends Activity {
             final CameraCaptureSession.CaptureCallback captureListener = new CameraCaptureSession.CaptureCallback() {
                 @Override
                 public void onCaptureCompleted(CameraCaptureSession session, CaptureRequest request,
-                        TotalCaptureResult result) {
+                                               TotalCaptureResult result) {
                     super.onCaptureCompleted(session, request, result);
                     Toast.makeText(RockchipCamera2.this, "Saved:" + file, Toast.LENGTH_SHORT).show();
                     createCameraPreview();
@@ -448,28 +528,41 @@ public class RockchipCamera2 extends Activity {
     }
 
     private void openCamera() {
-        String  getHdmiDeviceId= "";
+        String getHdmiDeviceId = "";
         try {
-                IHdmi service = IHdmi.getService(true);
-                getHdmiDeviceId = service.getHdmiDeviceId();
-                //service.registerListener((IHdmiCallback)mHdmiCallback);
-            } catch (RemoteException e) {
-                e.printStackTrace();
-            }
+            IHdmi service = IHdmi.getService(true);
+            getHdmiDeviceId = service.getHdmiDeviceId();
+            // service.registerListener((IHdmiCallback)mHdmiCallback);
+            // HdmiStatus status = service.getMipiStatus();
+            // Log.d(TAG,"status:"+status.status);
+            // Log.d(TAG,"width:"+status.width);
+            // Log.d(TAG,"height:"+status.height);
+            // Log.d(TAG,"fps:"+status.fps);
+            HdmiStatus status = service.getHdmiRxStatus();
+
+            Log.d(TAG, "status:" + status.status);
+            Log.d(TAG, "width:" + status.width);
+            Log.d(TAG, "height:" + status.height);
+            Log.d(TAG, "fps:" + status.fps);
+            imageDimension = new Size((int) status.width, (int) status.height);
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
         CameraManager manager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
         Log.i(TAG, "openCamera start getHdmiDeviceId=" + getHdmiDeviceId);
         try {
-            if(manager.getCameraIdList().length == 0){
+            if (manager.getCameraIdList().length == 0) {
                 Log.i(TAG, "openCamera length == 0");
                 return;
             }
-            boolean haveHDMI=false;
-            String hdmiCameraId="";
+            boolean haveHDMI = false;
+            String hdmiCameraId = "";
             String alternativeId = "";//备选cameraId
+            Log.i(TAG, "openCamera mAssignCameraType: " + mAssignCameraType);
             if ("0".equals(mAssignCameraType)) {
                 String[] cameraIds = manager.getCameraIdList();
                 if (null != cameraIds && cameraIds.length > 0) {
-                    hdmiCameraId = cameraIds[cameraIds.length-1];
+                    hdmiCameraId = cameraIds[cameraIds.length - 1];
                     haveHDMI = true;
                 }
             } else if ("1".equals(mAssignCameraType)) {
@@ -480,24 +573,24 @@ public class RockchipCamera2 extends Activity {
                     haveHDMI = true;
                 }
             } else {
-            for (String cameraId : manager.getCameraIdList()) {
-                Log.i(TAG, "cameraId:"+cameraId);
-                if (TextUtils.isEmpty(mAssignCameraId)) {
-                    if(cameraId.equals(getHdmiDeviceId)){
-                        haveHDMI = true;
-                        hdmiCameraId = cameraId;
-                        Log.i(TAG, "haveHDMI cameraId:"+cameraId);
-                    }
-                } else if (!cameraId.equals(getHdmiDeviceId)) {
-                    alternativeId = cameraId;
-                    if (cameraId.equals(mAssignCameraId)) {
-                        haveHDMI = true;
-                        hdmiCameraId = cameraId;
-                        Log.i(TAG, "have switch HDMI cameraId:"+cameraId);
-                        break;
+                for (String cameraId : manager.getCameraIdList()) {
+                    Log.i(TAG, "cameraId:" + cameraId);
+                    if (TextUtils.isEmpty(mAssignCameraId)) {
+                        if (cameraId.equals(getHdmiDeviceId)) {
+                            haveHDMI = true;
+                            hdmiCameraId = cameraId;
+                            Log.i(TAG, "haveHDMI cameraId:" + cameraId);
+                        }
+                    } else if (!cameraId.equals(getHdmiDeviceId)) {
+                        alternativeId = cameraId;
+                        if (cameraId.equals(mAssignCameraId)) {
+                            haveHDMI = true;
+                            hdmiCameraId = cameraId;
+                            Log.i(TAG, "have switch HDMI cameraId:" + cameraId);
+                            break;
+                        }
                     }
                 }
-            }
             }
             /*if (TextUtils.isEmpty(hdmiCameraId)
                     && !TextUtils.isEmpty(mAssignCameraId) && !TextUtils.isEmpty(alternativeId)) {
@@ -505,23 +598,31 @@ public class RockchipCamera2 extends Activity {
                 hdmiCameraId = alternativeId;
                 Log.i(TAG, "have alternative cameraId:"+mAssignCameraId);
             }*/
-            if(!haveHDMI){
+            final int visible = haveHDMI ? View.GONE : View.VISIBLE;
+            mainHandler.post(() -> {
+                if (noSignalView != null) {
+                    noSignalView.setVisibility(visible);
+                }
+            });
+            Log.i(TAG, "openCamera : " + haveHDMI);
+            if (!haveHDMI) {
                 return;
             }
-            Log.w(TAG, "open cameraId:"+hdmiCameraId);
+
+            Log.w(TAG, "open cameraId:" + hdmiCameraId);
             CameraCharacteristics characteristics = manager.getCameraCharacteristics(hdmiCameraId);
             StreamConfigurationMap map = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
             assert map != null;
             //imageDimension = map.getOutputSizes(SurfaceTexture.class)[0];
             for (Size size : map.getOutputSizes(SurfaceTexture.class)) {
-                Log.d(TAG,"supported stream size: "+size.toString());
+                Log.d(TAG, "supported stream size: " + size.toString());
                 imageDimension = size;
             }
-            Log.d(TAG,"current hdmi input size:"+imageDimension.toString());
+            Log.d(TAG, "current hdmi input size:" + imageDimension.toString());
             manager.openCamera(hdmiCameraId, stateCallback, mBackgroundHandler);
         } catch (CameraAccessException e) {
             e.printStackTrace();
-        } catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         Log.i(TAG, "openCamera end");
@@ -554,7 +655,7 @@ public class RockchipCamera2 extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
-            @NonNull int[] grantResults) {
+                                           @NonNull int[] grantResults) {
         if (requestCode == REQUEST_CAMERA_PERMISSION) {
             if (grantResults[0] == PackageManager.PERMISSION_DENIED) {
                 // close the app
@@ -566,58 +667,31 @@ public class RockchipCamera2 extends Activity {
     }
 
     @Override
-    protected void onResume() {
-        mPaused = false;
-        super.onResume();
-        Log.d(TAG, "onResume");
-	if (textureView == null) {
-            // JniCameraCall.openDevice();
-            try {
-                IHdmi service = IHdmi.getService(true);
-
-                service.registerListener((IHdmiCallback)mHdmiCallback);
-            } catch (RemoteException e) {
-                e.printStackTrace();
-            }
-            createTextureView();
-	}
-        startBackgroundThread();
-        /* if (textureView.isAvailable()) {
-            Log.i(TAG, "onResume textureView is Available");
-            // openCamera();
-            // Intent hdmiService = new Intent(RockchipCamera2.this, HdmiService.class);
-            // hdmiService.setPackage(getPackageName());
-            // bindService(hdmiService, conn, Context.BIND_AUTO_CREATE);
-        } else {
-            textureView.setSurfaceTextureListener(textureListener);
-        } */
-
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        Log.i(TAG, "onNewIntent: " + intent.getAction());
     }
+
 
     @Override
     protected void onPause() {
         Log.d(TAG, "onPause");
         mPaused = true;
         super.onPause();
-	// try {
-	//     Log.d(TAG, "unbindService");
-	//     unbindService(conn);
-	// } catch(Exception e) {
-	//     Log.e(TAG, "exception:" + e);
-	// }
         try {
             IHdmi service = IHdmi.getService(true);
-            service.unregisterListener((IHdmiCallback)mHdmiCallback);
+            service.unregisterListener((IHdmiCallback) mHdmiCallback);
         } catch (RemoteException e) {
             e.printStackTrace();
         }
-	closeCamera();
-	// JniCameraCall.closeDevice();
-	stopBackgroundThread();
-	if (textureView != null) {
-		rootView.removeView(textureView);
-		textureView = null;
-	}
+        closeCamera();
+        // JniCameraCall.closeDevice();
+        stopBackgroundThread();
+        if (textureView != null) {
+            rootView.removeView(textureView);
+            textureView = null;
+        }
     }
 
     @Override

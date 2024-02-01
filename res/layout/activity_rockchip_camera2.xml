@@ -3,6 +3,7 @@
 xmlns:tools="http://schemas.android.com/tools"
 android:layout_width="match_parent"
 android:layout_height="match_parent"
+android:gravity="center"
 android:orientation="vertical"
 android:id="@+id/root_view"
 tools:context=".RockchipCamera2">
@@ -21,4 +22,43 @@ tools:context=".RockchipCamera2">
     android:layout_marginBottom="16dp"
     android:layout_marginTop="16dp"
     android:text="@string/take_picture" />-->
+
+
+
+    <LinearLayout
+        android:id="@+id/hdmi_no_signal_layout"
+        android:visibility="gone"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:src="@drawable/icon_no_signal"
+            android:layout_width="603dp"
+            android:layout_height="173dp"/>
+
+        <TextView
+            android:layout_marginTop="30dp"
+            android:textColor="#929BAD"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/hdmi_in_no_signal"
+            android:textSize="20sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+
+
+    <ImageView
+        android:id="@+id/btBack"
+        android:visibility="gone"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="50dp"
+        android:layout_marginStart="100dp"
+        android:padding="15dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/icon_back"/>
+
+
 </RelativeLayout>
