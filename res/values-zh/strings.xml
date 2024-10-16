@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="app_name">HDMI 显示器</string>
+    <string name="hdmi_in_no_signal">HDMI IN接口无信号源，请检查连接。</string>
+
+    <string name="missing_permission_dialog_message">应用缺少相关权限无法正常运行，是否跳转设置并手动授予相关权限？</string>
+</resources>

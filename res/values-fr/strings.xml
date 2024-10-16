@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="app_name">Moniteur HDMI</string>
+    <string name="hdmi_in_no_signal">L\'interface HDMI IN n\'a pas de source de signal, veuillez vérifier la connexion.</string>
+
+    <string name="missing_permission_dialog_message">L\'application manque des autorisations nécessaires pour fonctionner correctement. Souhaitez-vous accéder aux paramètres et accorder manuellement les autorisations nécessaires ?</string>
+</resources>

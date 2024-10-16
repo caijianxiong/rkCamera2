@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+    <string name="app_name">HDMI モニター</string>
+    <string name="hdmi_in_no_signal">HDMI IN 端子に信号源が見つかりません。接続をご確認ください。</string>
+
+    <string name="missing_permission_dialog_message">アプリケーションには正常に動作するために必要な権限が不足しています。設定に移動して必要な権限を手動で許可しますか？</string>
+</resources>
