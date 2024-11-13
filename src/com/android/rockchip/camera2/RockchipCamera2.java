@@ -27,6 +27,7 @@ import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.RemoteException;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
 //import android.support.v7.app.AppCompatActivity;
@@ -44,6 +45,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.RelativeLayout;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -56,9 +58,11 @@ import java.util.List;
 
 import com.android.rockchip.camera2.util.DataUtils;
 import com.android.rockchip.camera2.util.JniCameraCall;
+
 import rockchip.hardware.hdmi.V1_0.IHdmi;
 import rockchip.hardware.hdmi.V1_0.IHdmiCallback;
 import rockchip.hardware.hdmi.V1_0.HdmiStatus;
+
 import android.util.Log;
 import android.widget.ImageView;
 
@@ -68,12 +72,14 @@ public class RockchipCamera2 extends Activity {
     private static final String TAG = "RockchipCamera2";
     private TextureView textureView;
     private static final SparseIntArray ORIENTATIONS = new SparseIntArray();
+
     static {
         ORIENTATIONS.append(Surface.ROTATION_0, 90);
         ORIENTATIONS.append(Surface.ROTATION_90, 0);
         ORIENTATIONS.append(Surface.ROTATION_180, 270);
         ORIENTATIONS.append(Surface.ROTATION_270, 180);
     }
+
     protected CameraDevice cameraDevice;
     protected CameraCaptureSession cameraCaptureSessions;
     protected CaptureRequest captureRequest;
@@ -93,6 +99,8 @@ public class RockchipCamera2 extends Activity {
     private View noSignalView;
     private Handler mainHandler;
     private ImageView btBack;
+
+    private static final String SYSTEM_PERSIST_HDMI_IN_USING = "persist.kandao.hdmiin.screencast.inuse";
 
     class HdmiCallback extends IHdmiCallback.Stub {
         public HdmiCallback() {
@@ -194,7 +202,7 @@ public class RockchipCamera2 extends Activity {
                 btBack.setOnClickListener(v -> {
                     finishFormCameraTool();
                 });
-            }else {
+            } else {
                 isFormCameraTool = false;
                 btBack.setVisibility(View.GONE);
             }
@@ -210,18 +218,19 @@ public class RockchipCamera2 extends Activity {
             createTextureView();
         }
         startBackgroundThread();
+        SystemProperties.set(SYSTEM_PERSIST_HDMI_IN_USING,"1");
     }
 
     @Override
     public void onBackPressed() {
-        if(isFormCameraTool){
+        if (isFormCameraTool) {
             finishFormCameraTool();
             return;
         }
         super.onBackPressed();
     }
 
-    private void finishFormCameraTool(){
+    private void finishFormCameraTool() {
         Intent intent = new Intent(ACTION_CHECK_UVC);
         intent.setPackage("com.kandaovr.meeting.launcher");
         startService(intent);
@@ -692,6 +701,7 @@ public class RockchipCamera2 extends Activity {
             rootView.removeView(textureView);
             textureView = null;
         }
+        SystemProperties.set(SYSTEM_PERSIST_HDMI_IN_USING,"0");
     }
 
     @Override
