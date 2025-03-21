@@ -358,7 +358,11 @@ public class RockchipCamera2 extends Activity {
         @Override
         public void onDisconnected(CameraDevice camera) {
             Log.d(TAG, "onDisconnected");
-            cameraDevice.close();
+            try{
+                cameraDevice.close();
+            }catch(Exception e){
+                
+            }
         }
 
         @Override
