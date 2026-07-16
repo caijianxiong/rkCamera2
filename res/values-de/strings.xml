@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<resources>
+<resources tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">
+    <!--2026-07-16 14:41 >> start-->
     <string name="app_name">HDMI-Monitor</string>
     <string name="hdmi_in_no_signal">HDMI-IN-Schnittstelle hat keine Signalquelle, bitte überprüfen Sie die Verbindung.</string>
     <string name="missing_permission_dialog_message">Die Anwendung fehlt den erforderlichen Berechtigungen, um ordnungsgemäß zu funktionieren. Möchten Sie zu den Einstellungen gehen und die erforderlichen Berechtigungen manuell erteilen?</string>
+    <!--2026-07-16 14:41 >> end-->
 </resources>

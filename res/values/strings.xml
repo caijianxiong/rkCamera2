@@ -1,8 +1,10 @@
-<resources>
+<?xml version="1.0" encoding="UTF-8"?>
+<resources tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">
+    <!--2026-07-16 14:41 >> start-->
     <string name="app_name">HDMI Monitor</string>
     <string name="hdmi_in_no_signal">HDMI IN interface has no signal source, please check the connection.</string>
+    <string name="missing_permission_dialog_message">The application lacks the required permissions to run properly. Go to settings and grant the required permissions manually?</string>
     <string name="take_picture">Take picture</string>
-
     <string name="back_key_warn">Back Key disable</string>
     <string name="err_not_channel">Not found ChannelUri</string>
     <string name="btn_switch">Switch</string>
@@ -23,4 +25,5 @@
     <string name="notification_screen_record">screen record</string>
     <string name="save_failed">save failed</string>
     <string name="screenshot_failed">screenshot failed</string>
+    <!--2026-07-16 14:41 >> end-->
 </resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">
+    <!--2026-07-16 14:41 >> start-->
+    <string name="app_name">HDMI Monitör</string>
+    <string name="hdmi_in_no_signal">HDMI IN arabiriminde sinyal kaynağı yok, lütfen bağlantıyı kontrol edin.</string>
+    <string name="missing_permission_dialog_message">Uygulamanın düzgün çalışması için gerekli izinler eksik. Ayarlara gidip gerekli izinleri manuel olarak vermek ister misiniz?</string>
+    <string name="take_picture">Fotoğraf çek</string>
+    <string name="back_key_warn">Geri tuşu devre dışı</string>
+    <string name="err_not_channel">ChannelUri bulunamadı</string>
+    <string name="btn_switch">Değiştir</string>
+    <string name="btn_record">kaydet</string>
+    <string name="btn_record_start">kaydı başlat</string>
+    <string name="btn_record_stop">kaydı bitir</string>
+    <string name="btn_pq">pq</string>
+    <string name="btn_pq_start">pq başlat</string>
+    <string name="btn_pq_stop">pq durdur</string>
+    <string name="btn_calc_luma">luma</string>
+    <string name="btn_calc_luma_start">luma başlat</string>
+    <string name="btn_calc_luma_stop">luma durdur</string>
+    <string name="btn_lf_range">aralık ata</string>
+    <string name="btn_lf_range_start">aralık atamayı başlat</string>
+    <string name="btn_lf_range_stop">aralık atamayı durdur</string>
+    <string name="btn_screenshot">ekran görüntüsü</string>
+    <string name="btn_pip">PIP</string>
+    <string name="notification_screen_record">ekran kaydı</string>
+    <string name="save_failed">kaydetme başarısız</string>
+    <string name="screenshot_failed">ekran görüntüsü alınamadı</string>
+    <!--2026-07-16 14:41 >> end-->
+</resources>
