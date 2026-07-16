@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">
+    <!--2026-07-16 14:41 >> start-->
+    <string name="app_name">HDMI 顯示器</string>
+    <string name="hdmi_in_no_signal">HDMI IN 介面無信號來源，請檢查連接。</string>
+    <string name="missing_permission_dialog_message">應用程式缺少相關權限無法正常運行，是否轉到設置並手動授予相關權限？</string>
+    <!--2026-07-16 14:41 >> end-->
+</resources>

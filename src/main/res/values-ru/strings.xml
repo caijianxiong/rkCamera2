@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">
+    <!--2026-07-16 14:41 >> start-->
+    <string name="app_name">HDMI монитор</string>
+    <string name="hdmi_in_no_signal">Интерфейс HDMI IN не имеет источника сигнала, пожалуйста, проверьте подключение.</string>
+    <string name="missing_permission_dialog_message">Приложению не хватает необходимых разрешений для нормальной работы. Хотите перейти в настройки и вручную предоставить необходимые разрешения?</string>
+    <!--2026-07-16 14:41 >> end-->
+</resources>

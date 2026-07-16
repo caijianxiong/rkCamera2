@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">
+    <!--2026-07-16 14:41 >> start-->
+    <string name="app_name">شاشة HDMI</string>
+    <string name="hdmi_in_no_signal">واجهة HDMI IN لا تحتوي على مصدر إشارة، يرجى التحقق من الاتصال.</string>
+    <string name="missing_permission_dialog_message">يفتقر التطبيق إلى الأذونات المطلوبة للعمل بشكل صحيح. هل تريد الانتقال إلى الإعدادات ومنح الأذونات المطلوبة يدويًا؟</string>
+    <string name="take_picture">التقاط صورة</string>
+    <string name="back_key_warn">زر الرجوع معطل</string>
+    <string name="err_not_channel">لم يتم العثور على ChannelUri</string>
+    <string name="btn_switch">تبديل</string>
+    <string name="btn_record">تسجيل</string>
+    <string name="btn_record_start">بدء التسجيل</string>
+    <string name="btn_record_stop">إنهاء التسجيل</string>
+    <string name="btn_pq">pq</string>
+    <string name="btn_pq_start">بدء pq</string>
+    <string name="btn_pq_stop">إيقاف pq</string>
+    <string name="btn_calc_luma">luma</string>
+    <string name="btn_calc_luma_start">بدء luma</string>
+    <string name="btn_calc_luma_stop">إيقاف luma</string>
+    <string name="btn_lf_range">تعيين النطاق</string>
+    <string name="btn_lf_range_start">بدء تعيين النطاق</string>
+    <string name="btn_lf_range_stop">إيقاف تعيين النطاق</string>
+    <string name="btn_screenshot">لقطة شاشة</string>
+    <string name="btn_pip">PIP</string>
+    <string name="notification_screen_record">تسجيل الشاشة</string>
+    <string name="save_failed">فشل الحفظ</string>
+    <string name="screenshot_failed">فشل التقاط لقطة الشاشة</string>
+    <!--2026-07-16 14:41 >> end-->
+</resources>

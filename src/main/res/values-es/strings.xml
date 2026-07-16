@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources tools:ignore="MissingTranslation" xmlns:tools="http://schemas.android.com/tools">
+    <!--2026-07-16 14:41 >> start-->
+    <string name="app_name">Monitor HDMI</string>
+    <string name="hdmi_in_no_signal">La interfaz HDMI IN no tiene fuente de señal, por favor, verifique la conexión.</string>
+    <string name="missing_permission_dialog_message">La aplicación carece de los permisos necesarios para funcionar correctamente. ¿Desea ir a la configuración y otorgar manualmente los permisos necesarios?</string>
+    <!--2026-07-16 14:41 >> end-->
+</resources>
